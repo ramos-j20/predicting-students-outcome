@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Project Setup | GitLab Analytics</title>
+  <style>
+    :root {
+      --primary-color: #4a7c59;
+      --secondary-color: #f8f9fa;
+      --accent-color: #d4a373;
+      --text-color: #2d2d2d;
+      --success-color: #28a745;
+      --warning-color: #ffc107;
+      --danger-color: #dc3545;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text-color);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+
+    .setup-container {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 560px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .setup-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      position: relative;
+    }
+
+    .progress-indicator {
+      display: flex;
+      justify-content: center;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .progress-step {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #e9ecef;
+      transition: all 0.3s ease;
+    }
+
+    .progress-step.active {
+      background: var(--primary-color);
+      transform: scale(1.2);
+    }
+
+    .setup-header h1 {
+      color: var(--primary-color);
+      font-size: 2rem;
+      margin-bottom: 0.75rem;
+      font-weight: 600;
+    }
+
+    .setup-header p {
+      color: #6c757d;
+      font-size: 1rem;
+      line-height: 1.5;
+    }
+
+    .form-group {
+      margin-bottom: 1.75rem;
+      position: relative;
+    }
+
+    .form-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+      font-weight: 500;
+      color: var(--text-color);
+    }
+
+    .form-label i {
+      font-size: 1.1rem;
+      color: var(--primary-color);
+    }
+
+    .input-field {
+      width: 100%;
+      padding: 1rem;
+      border: 2px solid #e9ecef;
+      border-radius: 12px;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      padding-right: 120px;
+    }
+
+    .input-field:focus {
+      outline: none;
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 4px rgba(74, 124, 89, 0.15);
+    }
+
+    .input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .toggle-visibility {
+      position: absolute;
+      right: 1rem;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #6c757d;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+    }
+
+    .toggle-visibility:hover {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 1.1rem;
+      background: var(--primary-color);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 1.05rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      margin-top: 1rem;
+    }
+
+    .submit-btn:hover {
+      background: #3a6148;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(74, 124, 89, 0.2);
+    }
+
+    .security-tips {
+      background: rgba(234, 242, 237, 0.5);
+      border-radius: 12px;
+      padding: 1.25rem;
+      margin: 2rem 0;
+    }
+
+    .security-tips h4 {
+      color: var(--primary-color);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .security-tips ul {
+      list-style: none;
+      padding-left: 1.5rem;
+    }
+
+    .security-tips li {
+      margin-bottom: 0.5rem;
+      position: relative;
+    }
+
+    .security-tips li::before {
+      content: '•';
+      color: var(--primary-color);
+      position: absolute;
+      left: -1rem;
+    }
+
+    .form-note {
+      text-align: center;
+      margin-top: 1.5rem;
+      color: #6c757d;
+    }
+
+    .form-note a {
+      color: var(--primary-color);
+      text-decoration: none;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .form-note a:hover {
+      color: #3a6148;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .setup-container {
+        padding: 1.5rem;
+        border-radius: 16px;
+      }
+      
+      .setup-header h1 {
+        font-size: 1.75rem;
+      }
+    }
+
+      .loading-overlay {
+          position: fixed;
+          top: 0;
+          left: 0;
+          width: 100%;
+          height: 100%;
+          background: rgba(255, 255, 255, 0.95);
+          backdrop-filter: blur(8px);
+          z-index: 1000;
+          display: flex;
+          justify-content: center;
+          align-items: center;
+          flex-direction: column;
+      }
+
+      .loading-spinner {
+          width: 50px;
+          height: 50px;
+          border: 4px solid var(--secondary-color);
+          border-top: 4px solid var(--primary-color);
+          border-radius: 50%;
+          animation: spin 1s linear infinite;
+          margin-bottom: 1.5rem;
+      }
+
+      .loading-text {
+          color: var(--primary-color);
+          font-weight: 600;
+          letter-spacing: 0.5px;
+          font-size: 1.1rem;
+      }
+
+      @keyframes spin {
+          0% { transform: rotate(0deg); }
+          100% { transform: rotate(360deg); }
+      }
+
+      @keyframes fadeIn {
+          from { opacity: 0; }
+          to { opacity: 1; }
+      }
+  </style>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+</head>
+<body>
+  <div class="setup-container">
+    <div class="progress-indicator">
+      <div class="progress-step"></div>
+      <div class="progress-step active"></div>
+    </div>
+
+    <div class="setup-header">
+      <h1>Connect Your GitLab Project</h1>
+      <p>Securely link your repository to start analyzing student performance</p>
+    </div>
+
+
+    <form action="{{ url_for('auth.setup_gitlab') }}" method="post">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+      <div class="form-group">
+        <label for="api_token">
+          <i class="fas fa-key"></i>
+          API Access Token
+        </label>
+        <div class="input-group">
+          <input type="password" 
+                 id="api_token" 
+                 name="api_token" 
+                 class="input-field"
+                 placeholder="glpat-xxxxxxxxxxxxxxxxxxxx"
+                 pattern="glpat-[a-zA-Z0-9_\-]{20}"
+                 required>
+          <button type="button" 
+                  class="toggle-visibility"
+                  onclick="toggleTokenVisibility()">
+            <i class="fas fa-eye"></i>
+            <span>Show</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="project_id">
+            <i class="fas fa-project-diagram"></i>
+            Project ID
+          </label>
+          <input type="text" 
+                 id="project_id" 
+                 name="project_id" 
+                 class="input-field"
+                 placeholder="12345678"
+                 pattern="\d+"
+                 required>
+        </div>
+
+        <div class="loading-overlay" id="loadingScreen">
+          <div class="loading-spinner"></div>
+          <div class="loading-text">Loading Project Data...</div>
+          <div class="loading-text" style="font-size: 0.9rem; color: #6c757d;">This may take a moment</div>
+        </div>
+
+      <button type="submit" class="submit-btn">
+        <i class="fas fa-link"></i>
+        Connect Project
+      </button>
+    </form>
+
+  <script>
+    function toggleTokenVisibility() {
+      const tokenField = document.getElementById('api_token');
+      const toggleBtn = document.querySelector('.toggle-visibility');
+      const eyeIcon = toggleBtn.querySelector('i');
+      
+      if (tokenField.type === 'password') {
+        tokenField.type = 'text';
+        toggleBtn.innerHTML = '<i class="fas fa-eye-slash"></i> Hide';
+      } else {
+        tokenField.type = 'password';
+        toggleBtn.innerHTML = '<i class="fas fa-eye"></i> Show';
+      }
+    }
+
+    // Real-time validation
+    document.getElementById('api_token').addEventListener('input', function(e) {
+      const isValid = /^glpat-[a-zA-Z0-9_\-]{20}$/.test(e.target.value);
+      e.target.style.borderColor = isValid ? '#4a7c59' : '#dc3545';
+    });
+
+    document.getElementById('project_id').addEventListener('input', function(e) {
+      const isValid = /^\d+$/.test(e.target.value);
+      e.target.style.borderColor = isValid ? '#4a7c59' : '#dc3545';
+    });
+    
+    // Show loading overlay when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+        const loadingScreen = document.getElementById('loadingScreen');
+        
+        // Hide loading screen once all content is loaded
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                loadingScreen.style.display = 'none';
+            }, 1000); 
+        });
+    });
+  </script>
+</body>
+</html>

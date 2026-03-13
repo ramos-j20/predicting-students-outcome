@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Group Analysis</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #4a7c59;
+            --secondary-color: #f8f9fa;
+            --accent-color: #d4a373;
+            --text-color: #2d2d2d;
+            --transition-speed: 0.3s;
+            --card-bg: rgba(255, 255, 255, 0.98);
+            --chart-gradient: linear-gradient(135deg, #4a7c59 0%, #6b9d7a 100%);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem 2.5rem;
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            padding: 1.5rem;
+            background: var(--card-bg);
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        .project-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            font-size: 2.25rem;
+            margin: 0;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .project-name {
+            color: var(--accent-color);
+            font-size: 1.1rem;
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+            animation: metricEntrance 0.6s ease forwards;
+        }
+
+        .analysis-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 2rem 0;
+            background: var(--card-bg);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+
+        .analysis-table th,
+        .analysis-table td {
+            padding: 1.25rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        .analysis-table th {
+            background: var(--primary-color);
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .data-visualization {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+
+        .chart-card {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+            height: 400px;
+            position: relative;
+        }
+
+        .chart-card canvas {
+            width: 100% !important;
+            height: 100% !important;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .nav-button {
+            background: var(--primary-color);
+            color: white;
+            padding: 0.6rem;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: all var(--transition-speed) ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 38px;
+            height: 38px;
+            font-size: 0.9rem;
+        }
+
+        .nav-button:hover {
+            background: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(212, 163, 115, 0.3);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background: var(--card-bg);
+            margin: 15% auto;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 20px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+        }
+
+        .flash-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            max-width: 400px;
+        }
+
+        .flash-message {
+            padding: 1rem 2rem 1rem 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            position: relative;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            opacity: 0.95;
+            animation: flashSlideIn 0.3s ease-out;
+        }
+
+        .flash-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border-left: 4px solid #4a7c59;
+        }
+
+        .flash-warning {
+            background: #fff3cd;
+            color: #856404;
+            border-left: 4px solid #ffc107;
+        }
+
+        .flash-danger {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .flash-close {
+            position: absolute;
+            top: 0.5rem;
+            right: 0.5rem;
+            background: none;
+            border: none;
+            color: inherit;
+            cursor: pointer;
+            padding: 0.25rem;
+        }
+
+        @keyframes metricEntrance {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes flashSlideIn {
+            from { transform: translateX(100%); }
+            to { transform: translateX(0); }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 1.5rem;
+            }
+
+            .dashboard-header {
+                flex-direction: column;
+                gap: 1.5rem;
+                align-items: flex-start;
+            }
+
+            .data-visualization {
+                grid-template-columns: 1fr;
+            }
+
+            .chart-card {
+                height: 300px;
+            }
+
+            .nav-buttons {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+
+    </style>
+</head>
+<body>
+    <div class="dashboard-container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-container">
+                    {% for category, message in messages %}
+                        <div class="flash-message flash-{{ category }}">
+                            {{ message }}
+                            <button class="flash-close" onclick="this.parentElement.remove()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-header">
+            <div class="project-info">
+                <h1>Group Analysis</h1>
+            </div>
+            <div class="nav-buttons">
+                <a href="{{ url_for('main.dashboard') }}" class="nav-button" title="Dashboard">
+                    <i class="fas fa-home"></i>
+                </a>
+                <a href="{{ url_for('main.student_analysis') }}" class="nav-button" title="Student Analysis">
+                    <i class="fas fa-user-graduate"></i>
+                </a>
+                <a href="{{ url_for('main.group_analysis') }}" class="nav-button" title="Group Analysis">
+                    <i class="fas fa-users"></i>
+                </a>
+                <a href="{{ url_for('main.create_group') }}" class="nav-button" title="Create Group">
+                    <i class="fas fa-plus-circle"></i>
+                </a>
+                <a href="{{ url_for('main.compare_records') }}" class="nav-button" title="Compare Records">
+                    <i class="fas fa-chart-line"></i>
+                </a>
+                <a href="{{ setup_gitlab_url }}" class="nav-button" title="Configure API Key">
+                    <i class="fas fa-key"></i>
+                </a>
+            </div>
+        </div>
+
+        <div class="metric-card">
+            <form method="POST" action="{{ url_for('main.group_analysis') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                <div style="display: grid; gap: 1.5rem;">
+                    <label style="display: grid; gap: 0.5rem;">
+                        <span style="font-weight: 600; color: var(--primary-color);">Select Group:</span>
+                        <select name="GroupID" required style="width: 100%; padding: 1rem; border-radius: 10px; border: 2px solid #eee;">
+                            {% for group in groups %}
+                            <option value="{{ group.GroupID }}" {% if selected_group_id == group.GroupID %}selected{% endif %}>
+                                {{ group.GroupName }}
+                            </option>
+                            {% else %}
+                            <option disabled>No groups available</option>
+                            {% endfor %}
+                        </select>
+                    </label>
+                    <button type="submit" class="nav-button" style="justify-self: start; padding: 0.8rem 1.2rem; width: auto; min-width: 150px; height: auto; display: inline-flex; gap: 0.5rem;">
+                        <i class="fas fa-chart-bar"></i> Show Analysis
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {% if group_data %}
+        <div class="metric-card">
+            <h2 style="margin-top: 0; color: var(--primary-color);">Group Performance Overview</h2>
+            
+            <table class="analysis-table">
+                <thead>
+                    <tr>
+                        <th>Student</th>
+                        <th>Commits</th>
+                        <th>Issues</th>
+                        <th>MRs</th>
+                        <th>Grade</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for student in group_data %}
+                    <tr>
+                        <td>{{ student.gitlab_username }}</td>
+                        <td>{{ student.num_commits }}</td>
+                        <td>{{ student.num_issues }}</td>
+                        <td>{{ student.num_merge_requests }}</td>
+                        <td>{{ student.grade }}</td>
+                        <td style="font-weight: 600; color: {% if student.pass_fail == 'Pass' %}var(--primary-color){% else %}#e74c3c{% endif %};">
+                            {{ student.pass_fail }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <div class="data-visualization">
+                <div class="chart-card">
+                    <canvas id="gradeChart"></canvas>
+                </div>
+                <div class="chart-card">
+                    <canvas id="performanceChart"></canvas>
+                </div>
+            </div>
+
+            <button class="nav-button" onclick="openModal()" style="margin-top: 1.5rem; width: auto;">
+                <i class="fas fa-camera"></i> Save Snapshot
+            </button>
+        </div>
+        <div id="snapshotModal" class="modal">
+            <div class="modal-content">
+                <span onclick="closeModal()" style="float: right; cursor: pointer; font-size: 1.5rem;">×</span>
+                <form method="POST" action="{{ url_for('main.save_snapshot') }}">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"/>
+                    <input type="hidden" name="group_id" value="{{selected_group_id }}">  
+                    <div style="display: grid; gap: 1.5rem;">
+                        <label style="display: grid; gap: 0.5rem;">
+                            <span style="font-weight: 600; color: var(--primary-color);">Snapshot Name:</span>
+                            <input type="text" name="snapshot_name" required 
+                                   style="width: 100%; padding: 1rem; border-radius: 10px; border: 2px solid #eee;"
+                                   placeholder="Enter snapshot name">
+                        </label>
+                        <button type="submit" class="nav-button" style="width: 100%;">
+                            <i class="fas fa-save"></i> Save Snapshot
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <script>
+        function openModal() { document.getElementById('snapshotModal').style.display = 'block'; }
+        function closeModal() { document.getElementById('snapshotModal').style.display = 'none'; }
+        window.onclick = function(e) { if(e.target == document.getElementById('snapshotModal')) closeModal(); }
+
+        {% if group_data %}
+        // Grade Chart Configuration
+        new Chart(document.getElementById('gradeChart'), {
+            type: 'bar',
+            data: {
+                labels: [{% for s in group_data %}'{{ s.gitlab_username }}',{% endfor %}],
+                datasets: [{
+                    label: 'Grades',
+                    data: [{% for s in group_data %}{{ s.grade }},{% endfor %}],
+                    backgroundColor: '#4a7c59',
+                    borderRadius: 8,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    title: { 
+                        display: true, 
+                        text: 'Student Grades', 
+                        color: '#2d2d2d',
+                        font: { size: 16, weight: '600' }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: { color: '#f0f0f0' },
+                        title: {
+                            display: true,
+                            text: 'Grade Points',
+                            color: '#666',
+                            font: { size: 14 }
+                        },
+                        ticks: { color: '#666' }
+                    },
+                    x: {
+                        grid: { display: false },
+                        ticks: { color: '#666' }
+                    }
+                }
+            }
+        });
+
+        // Performance Chart Configuration
+        new Chart(document.getElementById('performanceChart'), {
+            type: 'pie',
+            data: {
+                labels: ['Pass', 'Fail'],
+                datasets: [{
+                    data: [
+                        {{ group_data|selectattr('pass_fail', 'equalto', 'Pass')|list|length }},
+                        {{ group_data|selectattr('pass_fail', 'equalto', 'Fail')|list|length }}
+                    ],
+                    backgroundColor: ['#4a7c59', '#e74c3c'],
+                    borderWidth: 0,
+                    hoverOffset: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { 
+                        position: 'bottom',
+                        labels: {
+                            color: '#2d2d2d',
+                            font: { size: 14 },
+                            padding: 20
+                        }
+                    },
+                    title: { 
+                        display: true, 
+                        text: 'Pass/Fail Ratio', 
+                        color: '#2d2d2d',
+                        font: { size: 16, weight: '600' }
+                    },
+                    tooltip: {
+                        bodyFont: { size: 14 },
+                        titleFont: { size: 14 }
+                    }
+                }
+            }
+        });
+        {% endif %}
+    </script>
+</body>
+</html>
